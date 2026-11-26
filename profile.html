@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en" class="min-h-full bg-[var(--bg-main)] text-[var(--text-primary)]">
+<head>
+  <script>
+    if (localStorage.getItem('vault_auth_config') === null) window.location.replace('login.html');
+  </script>
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('vault_global_theme') || 'theme-dark';
+      document.documentElement.className = savedTheme;
+      const savedFont = localStorage.getItem('vault_global_font');
+      if (savedFont === 'font-mono' || savedTheme === 'theme-matrix') {
+        document.documentElement.style.setProperty('font-family', 'ui-monospace, monospace', 'important');
+      } else {
+        document.documentElement.style.setProperty('font-family', 'ui-sans-serif, system-ui, sans-serif', '');
+      }
+    })();
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#050507">
+  <title>Digital Vault - User Profile &amp; Security Dossier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, html.theme-dark {
+      --bg-main: #090d16;
+      --bg-sidebars: #0f172a;
+      --bg-cards: #0f172a;
+      --border-color: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-text: #f8fafc;
+      --placeholder-text: #94a3b8;
+      --panel-surface: #0f172a;
+      --accent-color: #22d3ee;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #4ade80;
+      --text-danger: #f87171;
+      --text-warning: #fbbf24;
+    }
+    html.theme-light {
+      --bg-main: #f8fafc;
+      --bg-sidebars: #f1f5f9;
+      --bg-cards: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --input-text: #0f172a;
+      --placeholder-text: #475569;
+      --panel-surface: #ffffff;
+      --accent-color: #2563eb;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #166534;
+      --text-danger: #b91c1c;
+      --text-warning: #92400e;
+    }
+    html.theme-matrix {
+      --bg-main: #000000;
+      --bg-sidebars: #030d05;
+      --bg-cards: #030d05;
+      --border-color: #14532d;
+      --text-main: #22c55e;
+      --text-muted: #15803d;
+      --input-text: #22c55e;
+      --placeholder-text: #15803d;
+      --panel-surface: #030d05;
+      --accent-color: #4ade80;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #22c55e;
+      --text-danger: #f87171;
+      --text-warning: #fbbf24;
+    }
+    html.theme-amber {
+      --bg-main: #12100e;
+      --bg-sidebars: #1c1917;
+      --bg-cards: #1c1917;
+      --border-color: #78350f;
+      --text-main: #fbbf24;
+      --text-muted: #b45309;
+      --input-text: #fbbf24;
+      --placeholder-text: #b45309;
+      --panel-surface: #1c1917;
+      --accent-color: #f59e0b;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #fbbf24;
+      --text-danger: #fca5a5;
+      --text-warning: #fbbf24;
+    }
+    body {
+      background-color: var(--bg-main) !important;
+      color: var(--text-main) !important;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    body.font-sans { font-family: inherit !important; }
+    [class~="bg-[var(--bg-main)]"] { background-color: var(--bg-main) !important; }
+    [class~="bg-[var(--bg-sidebars)]"] { background-color: var(--bg-sidebars) !important; }
+    [class~="bg-[var(--bg-cards)]"] { background-color: var(--bg-cards) !important; }
+    [class~="text-[var(--text-primary)]"] { color: var(--text-primary) !important; }
+    [class~="text-[var(--text-secondary)]"] { color: var(--text-secondary) !important; }
+    [class~="border-[var(--border-color)]"] { border-color: var(--border-color) !important; }
+    input, textarea, select { color: var(--input-text) !important; }
+    input::placeholder, textarea::placeholder { color: var(--placeholder-text) !important; opacity: 0.75; }
+    html.theme-light [class*="bg-red-"] { background-color: color-mix(in srgb, var(--text-danger) 10%, var(--panel-surface)) !important; }
+    html.theme-light [class*="border-red-"] { border-color: color-mix(in srgb, var(--text-danger) 35%, var(--border-color)) !important; }
+    html.theme-light [class*="text-green-"] { color: var(--text-success) !important; }
+    html.theme-light [class*="text-red-"] { color: var(--text-danger) !important; }
+    html.theme-light [class*="text-amber-"],
+    html.theme-light [class*="text-orange-"],
+    html.theme-light [class*="text-yellow-"] { color: var(--text-warning) !important; }
+    html.theme-light [class*="text-fuchsia-"],
+    html.theme-light [class*="text-purple-"],
+    html.theme-light [class*="text-pink-"] { color: var(--accent-color) !important; }
+    html.theme-light [class*="text-sky-"],
+    html.theme-light [class*="text-blue-"],
+    html.theme-light [class*="text-indigo-"],
+    html.theme-light [class*="text-cyan-"] { color: var(--accent-color) !important; }
+    html.theme-matrix [class~="text-[var(--text-secondary)]"],
+    html.theme-amber [class~="text-[var(--text-secondary)]"] { color: var(--text-secondary) !important; }
+    [class*="text-cyan-"] { color: var(--accent-color) !important; }
+    [class*="border-cyan-"] { border-color: color-mix(in srgb, var(--accent-color) 35%, transparent) !important; }
+    [class*="bg-cyan-"] { background-color: color-mix(in srgb, var(--accent-color) 10%, transparent) !important; }
+    [class*="hover:bg-cyan-"]:hover { background-color: color-mix(in srgb, var(--accent-color) 14%, transparent) !important; }
+    .vault-nav-active {
+      background-color: color-mix(in srgb, var(--accent-color) 11%, transparent) !important;
+      border-color: color-mix(in srgb, var(--accent-color) 35%, transparent) !important;
+      box-shadow: inset 2px 0 0 var(--accent-color);
+      color: var(--accent-color) !important;
+    }
+    .vault-nav-active span:first-child { color: var(--accent-color) !important; }
+    html.theme-matrix [class~="text-[var(--text-secondary)]"],
+    html.theme-amber [class~="text-[var(--text-secondary)]"] {
+      color: var(--text-muted) !important;
+    }
+    html.theme-matrix body,
+    html.theme-matrix button,
+    html.theme-matrix input,
+    html.theme-matrix textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    }
+    .vault-field {
+      border-color: var(--border-color);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+    }
+    .vault-field:focus {
+      border-color: color-mix(in srgb, var(--accent-color) 65%, var(--border-color));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 18%, transparent);
+      outline: none;
+    }
+    .vault-sensitive.is-masked {
+      filter: blur(0.35rem);
+      user-select: none;
+    }
+    .vault-progress {
+      background-color: color-mix(in srgb, var(--accent-color) 14%, var(--bg-main));
+    }
+    .vault-progress-fill {
+      background-color: var(--accent-color);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--accent-color) 45%, transparent);
+      transition: width 0.25s ease;
+    }
+    .vault-accent { color: var(--accent-color); }
+    .vault-accent-frame { border-color: color-mix(in srgb, var(--accent-color) 30%, var(--border-color)); }
+    .vault-accent-soft { background-color: color-mix(in srgb, var(--accent-color) 8%, var(--bg-cards)); }
+    .avatar-preset { border-color: var(--border-color); color: var(--text-secondary); }
+    .avatar-preset:hover,
+    .avatar-preset.is-selected {
+      border-color: color-mix(in srgb, var(--accent-color) 65%, var(--border-color));
+      background-color: color-mix(in srgb, var(--accent-color) 8%, var(--bg-cards));
+      color: var(--accent-color);
+    }
+    .avatar-photo { object-fit: cover; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 767px) {
+      input, textarea, select { font-size: 16px !important; }
+      button { min-height: 44px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased font-sans selection:bg-cyan-400/20 selection:text-cyan-100">
+  <div class="grid min-h-screen grid-cols-1 bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid-cols-[260px_minmax(0,1fr)_300px]">
+    <nav aria-label="Mobile navigation" class="sticky top-0 z-30 border-b border-[var(--border-color)] bg-[var(--bg-sidebars)] px-3 py-2 lg:hidden">
+      <div class="mb-1 flex items-center justify-between gap-2">
+        <a href="index.html" class="flex min-h-[44px] items-center font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-primary)]">Digital <span class="mx-1 text-[var(--accent-color)]">//</span> Vault</a>
+        <a href="login.html" class="flex min-h-[44px] items-center rounded-lg border border-[var(--border-color)] px-3 font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)]">Lock Vault</a>
+      </div>
+      <div class="grid grid-cols-3 gap-1">
+        <a href="index.html" class="flex min-h-[44px] items-center justify-center rounded-lg border border-transparent px-1 text-center font-mono text-[9px] text-[var(--text-secondary)]">Dashboard</a>
+        <a href="profile.html" aria-current="page" class="vault-nav-active flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--border-color)] px-1 text-center font-mono text-[9px] text-[var(--text-primary)]">Profile</a>
+        <a href="settings.html" class="flex min-h-[44px] items-center justify-center rounded-lg border border-transparent px-1 text-center font-mono text-[9px] text-[var(--text-secondary)]">Settings</a>
+      </div>
+    </nav>
+    <aside class="hidden lg:flex flex-col justify-between gap-7 border-b border-[var(--border-color)] bg-[var(--bg-sidebars)] p-5 sm:p-6 lg:min-h-screen lg:border-b-0 lg:border-r">
+      <div>
+        <a href="index.html" class="mb-7 flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/[0.07] text-cyan-300 shadow-[0_0_24px_rgba(34,211,238,0.08)]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5v-7Z"/><path d="m5.5 8.75 6.5 3.5 6.5-3.5M12 12.5V19"/></svg>
+          </span>
+          <span class="font-mono text-xs uppercase tracking-[0.18em] text-[var(--text-primary)]">Digital <span class="text-cyan-400">//</span> Vault</span>
+        </a>
+
+        <p class="mb-3 px-3 font-mono text-[9px] uppercase tracking-[0.2em] text-[var(--text-secondary)]">Workspace</p>
+        <!-- === VAULT NAVIGATION START === -->
+        <nav aria-label="Main navigation" class="grid grid-cols-3 gap-2 xl:grid-cols-1 xl:gap-1.5">
+          <a href="index.html" class="flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-xs font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-cards)] hover:text-[var(--text-primary)]">
+            <span class="text-[10px] text-[var(--text-secondary)]">01</span><span>Dashboard</span>
+          </a>
+          <a href="profile.html" aria-current="page" class="vault-nav-active flex items-center gap-3 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.07] px-3 py-2.5 text-xs font-mono text-cyan-300 shadow-[inset_2px_0_0_rgba(34,211,238,0.75)] transition-colors hover:bg-cyan-400/10">
+            <span class="text-[10px] text-cyan-500">02</span><span>Profile</span>
+          </a>
+          <a href="settings.html" class="flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-xs font-mono text-[var(--text-secondary)] transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-cards)] hover:text-[var(--text-primary)]">
+            <span class="text-[10px] text-[var(--text-secondary)]">03</span><span>Settings</span>
+          </a>
+        </nav>
+        <!-- === VAULT NAVIGATION END === -->
+      </div>
+
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--bg-cards)] p-3">
+        <div class="flex min-w-0 items-center gap-3">
+          <div id="sidebar-initials" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-green-400/15 bg-gradient-to-br from-cyan-400/20 to-green-400/10 font-mono text-[11px] font-semibold text-green-300">VO</div>
+          <div class="min-w-0">
+            <p id="sidebar-email" class="truncate text-xs font-medium text-[var(--text-primary)]"></p>
+            <p class="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-green-400/80"><span class="h-1.5 w-1.5 rounded-full bg-green-400"></span>Session active</p>
+          </div>
+        </div>
+        <a href="login.html" class="shrink-0 text-[9px] font-mono uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:text-red-400">Terminate<br>Session</a>
+      </div>
+    </aside>
+
+    <main class="flex w-full min-w-0 flex-col gap-6 bg-[var(--bg-main)] p-5 sm:p-8 xl:px-9 xl:py-8">
+      <header class="border-b border-[var(--border-color)] pb-5">
+        <p class="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] vault-accent">Private workspace <span class="text-[var(--text-secondary)]">/</span> 02</p>
+        <h1 class="text-2xl font-medium tracking-tight text-[var(--text-primary)] sm:text-3xl">User Profile &amp; Security Dossier</h1>
+        <p class="mt-2 text-xs text-[var(--text-secondary)]">Manage operator identity, access credentials, and local vault integrity.</p>
+      </header>
+
+      <div id="profile-status" role="status" aria-live="polite" class="hidden rounded-xl border border-[var(--border-color)] px-4 py-3 font-mono text-[10px] text-[var(--text-primary)]"></div>
+
+      <section aria-labelledby="identity-heading" class="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)]">
+        <div class="flex flex-col gap-4 border-b border-[var(--border-color)] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div id="avatar-preview" class="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border vault-accent-frame vault-accent-soft font-mono text-2xl font-semibold vault-accent shadow-[0_0_28px_color-mix(in_srgb,var(--accent-color)_12%,transparent)]" role="img" aria-label="Operator monogram">
+            <img id="avatar-photo" class="avatar-photo absolute inset-0 hidden h-full w-full" alt="">
+            <span id="avatar-preset-icon" class="hidden h-10 w-10 items-center justify-center"></span>
+            <span id="avatar-initials">VO</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-mono text-[9px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">Operative identity</p>
+            <h2 id="identity-heading" class="mt-1 truncate text-lg font-medium text-[var(--text-primary)]"></h2>
+            <p id="identity-alias" class="mt-1 truncate font-mono text-[9px] text-[var(--text-secondary)]"></p>
+            <p class="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] vault-accent">Clearance // LEVEL 04 // VAULT OWNER</p>
+          </div>
+          <span class="inline-flex items-center gap-2 self-start rounded-full border vault-accent-frame vault-accent-soft px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider vault-accent sm:self-center">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-color)]"></span>Identity verified
+          </span>
+        </div>
+
+        <form id="profile-form" class="space-y-4 p-5 sm:p-6">
+          <section aria-labelledby="avatar-studio-heading" class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)]/40 p-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="font-mono text-[9px] uppercase tracking-[0.16em] vault-accent">Identity // Visual signature</p>
+                <h3 id="avatar-studio-heading" class="mt-1 text-xs font-medium text-[var(--text-primary)]">Profile Picture Studio</h3>
+              </div>
+              <button id="avatar-studio-toggle" type="button" aria-expanded="false" aria-controls="avatar-studio-panel" class="rounded-lg border border-[var(--border-color)] px-3 py-2 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-color)]/50 hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">Change Avatar</button>
+            </div>
+            <div id="avatar-studio-panel" class="mt-4 hidden space-y-4">
+              <div>
+                <p class="mb-2 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)]">Select a preset or monogram</p>
+                <div class="grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Preset avatars">
+                  <button type="button" data-avatar-preset="shield" aria-pressed="false" aria-label="Shield avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="M12 3 19 6v5c0 4.5-2.8 8-7 10-4.2-2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span class="font-mono text-[7px] uppercase">Shield</span>
+                  </button>
+                  <button type="button" data-avatar-preset="visor" aria-pressed="false" aria-label="Cyber visor avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="M4 10.5 6 6l6-2 6 2 2 4.5-.8 5-3.2 3.5h-8L4.8 15.5 4 10.5Z"/><path d="m5 10 5-1 2 2 2-2 5 1M9 14h.01M15 14h.01M10 17h4"/></svg><span class="font-mono text-[7px] uppercase">Visor</span>
+                  </button>
+                  <button type="button" data-avatar-preset="user" aria-pressed="false" aria-label="Minimal user avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.8 3.2-5.8 7-5.8s6.3 2 7 5.8"/></svg><span class="font-mono text-[7px] uppercase">User</span>
+                  </button>
+                  <button type="button" data-avatar-preset="hex" aria-pressed="false" aria-label="Hexagon node avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><circle cx="12" cy="12" r="3"/><path d="M12 9V7m0 10v-2m3-3h2m-10 0h2"/></svg><span class="font-mono text-[7px] uppercase">Node</span>
+                  </button>
+                  <button type="button" data-avatar-preset="bot" aria-pressed="false" aria-label="Bot avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="M12 4v3M9 4h6"/><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M8 12h.01M16 12h.01M9 16h6M2 12v4m20-4v4"/></svg><span class="font-mono text-[7px] uppercase">Bot</span>
+                  </button>
+                  <button type="button" data-avatar-preset="monogram" aria-pressed="false" aria-label="Initials monogram avatar" class="avatar-preset flex flex-col items-center gap-1.5 rounded-lg border bg-[var(--bg-cards)] px-2 py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+                    <span id="monogram-option" class="flex h-5 items-center font-mono text-[11px] font-semibold">VO</span><span class="font-mono text-[7px] uppercase">Initials</span>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 border-t border-[var(--border-color)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="avatar-upload" class="inline-flex cursor-pointer items-center rounded-lg border vault-accent-frame vault-accent-soft px-3 py-2 font-mono text-[8px] uppercase tracking-wider vault-accent transition-colors hover:bg-[var(--accent-color)]/15">
+                    Upload Custom Photo
+                  </label>
+                  <input id="avatar-upload" type="file" accept="image/*" class="sr-only">
+                  <span id="avatar-upload-name" class="max-w-40 truncate font-mono text-[8px] text-[var(--text-secondary)]">No photo selected</span>
+                </div>
+                <button id="remove-avatar" type="button" class="self-start font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)] underline decoration-[var(--border-color)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]">Remove Photo / Reset to Monogram</button>
+              </div>
+              <p class="font-mono text-[8px] leading-relaxed text-[var(--text-secondary)]">Photos are center-cropped and compressed to a 200 × 200 JPEG before being saved locally.</p>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="display-name" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Display Name / Alias</label>
+              <input id="display-name" name="displayName" type="text" maxlength="60" autocomplete="nickname" required class="vault-field w-full rounded-xl border px-3 py-2.5 text-xs">
+            </div>
+            <div>
+              <label for="account-email" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Vault ID (Email or Username)</label>
+              <input id="account-email" name="email" type="text" maxlength="254" autocomplete="username" required class="vault-field vault-sensitive w-full rounded-xl border px-3 py-2.5 text-xs">
+            </div>
+          </div>
+          <div>
+            <label for="security-note" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Short Bio / Security Note</label>
+            <textarea id="security-note" name="bio" rows="3" maxlength="240" class="vault-field w-full resize-y rounded-xl border px-3 py-2.5 text-xs leading-relaxed" placeholder="Add a short operator note..."></textarea>
+          </div>
+          <div class="flex flex-col gap-3 border-t border-[var(--border-color)] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p id="profile-save-indicator" class="font-mono text-[9px] text-[var(--text-secondary)]" aria-live="polite">Profile data is stored locally on this device.</p>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl border vault-accent-frame vault-accent-soft px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.13em] vault-accent transition-colors hover:bg-[var(--accent-color)]/15 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-4 w-4" stroke="currentColor" stroke-width="1.5"><path d="M5 4h12l3 3v13H4V4h1Z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg>
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="vault-id-heading" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <article class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)] p-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="font-mono text-[9px] uppercase tracking-[0.16em] vault-accent">Identity index</p>
+              <h2 id="vault-id-heading" class="mt-1 text-xs font-medium text-[var(--text-primary)]">Personal Vault ID</h2>
+            </div>
+            <button id="copy-vault-id" type="button" class="rounded-lg border border-[var(--border-color)] px-3 py-2 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-color)]/50 hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">Copy ID</button>
+          </div>
+          <p id="vault-id-value" class="vault-sensitive mt-4 break-all rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-3 py-3 font-mono text-sm tracking-[0.1em] vault-accent">VAULT-2026-8842</p>
+          <p id="copy-status" class="mt-2 min-h-3 font-mono text-[8px] text-[var(--text-secondary)]" aria-live="polite">Stable local identifier</p>
+        </article>
+
+        <article class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)] p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-mono text-[9px] uppercase tracking-[0.16em] vault-accent">Recovery credentials</p>
+              <h2 class="mt-1 text-xs font-medium text-[var(--text-primary)]">Emergency Recovery Phrase / PIN</h2>
+            </div>
+            <div class="flex shrink-0 gap-2">
+              <button id="reveal-recovery" type="button" aria-pressed="false" class="rounded-lg border border-[var(--border-color)] px-3 py-2 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-color)]/50 hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">Show</button>
+              <button id="copy-recovery" type="button" class="rounded-lg border border-[var(--border-color)] px-3 py-2 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-color)]/50 hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">Copy</button>
+            </div>
+          </div>
+          <p id="recovery-value" class="vault-sensitive is-masked mt-4 rounded-lg border border-[var(--border-color)] bg-[var(--bg-main)] px-3 py-3 font-mono text-sm tracking-[0.14em] text-[var(--text-primary)]" aria-label="Masked recovery phrase">•••• •••• ••••</p>
+          <p id="recovery-copy-status" class="mt-2 min-h-3 font-mono text-[8px] text-[var(--text-secondary)]" aria-live="polite"></p>
+          <p class="mt-2 font-mono text-[8px] leading-relaxed text-[var(--text-secondary)]">Keep this locally stored recovery phrase private.</p>
+        </article>
+      </section>
+
+      <details class="group overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)]">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 sm:px-6 [&::-webkit-details-marker]:hidden">
+          <span>
+            <span class="block font-mono text-[9px] uppercase tracking-[0.16em] vault-accent">Credential maintenance</span>
+            <span class="mt-1 block text-xs font-medium text-[var(--text-primary)]">Passcode Update Drawer</span>
+          </span>
+          <span class="font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)] group-open:hidden">Open +</span>
+          <span class="hidden font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)] group-open:inline">Close -</span>
+        </summary>
+        <form id="passcode-form" class="space-y-4 border-t border-[var(--border-color)] p-5 sm:p-6">
+          <p class="text-[10px] leading-relaxed text-[var(--text-secondary)]">Set a new local vault login passcode. Minimum length: 4 characters.</p>
+          <div>
+            <label for="new-passcode" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">New password</label>
+            <input id="new-passcode" type="password" minlength="4" autocomplete="new-password" required class="vault-field w-full rounded-xl border px-3 py-2.5 text-xs">
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="font-mono text-[8px] leading-relaxed text-[var(--text-secondary)]">Credentials are stored in this browser's localStorage, not on a server.</p>
+            <div class="flex items-center gap-3">
+              <p id="passcode-confirmation" class="hidden rounded-lg border border-[var(--accent-color)]/30 bg-[var(--accent-color)]/10 px-3 py-2 font-mono text-[9px] vault-accent" role="status" aria-live="polite">Passcode saved!</p>
+              <button id="update-passcode-button" type="submit" class="shrink-0 rounded-xl border vault-accent-frame px-4 py-2.5 font-mono text-[9px] uppercase tracking-[0.13em] vault-accent transition-colors hover:bg-[var(--accent-color)]/10 focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">Update Passcode</button>
+            </div>
+          </div>
+        </form>
+      </details>
+
+      <section aria-labelledby="storage-heading" class="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)] p-5 sm:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="font-mono text-[9px] uppercase tracking-[0.16em] vault-accent">Local telemetry</p>
+            <h2 id="storage-heading" class="mt-1 text-sm font-medium text-[var(--text-primary)]">Vault Storage &amp; Activity</h2>
+          </div>
+          <span class="rounded-full border border-[var(--border-color)] px-2.5 py-1 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)]">Live scan</span>
+        </div>
+        <div class="mt-5">
+          <div class="mb-2 flex items-center justify-between gap-3 font-mono text-[9px]">
+            <span class="text-[var(--text-secondary)]">Storage used</span>
+            <span id="storage-usage" class="vault-accent">0 KB / 5,120 KB</span>
+          </div>
+          <div class="vault-progress h-2 overflow-hidden rounded-full" role="progressbar" aria-label="Local vault storage usage" aria-valuemin="0" aria-valuemax="5120" aria-valuenow="0">
+            <div id="storage-progress" class="vault-progress-fill h-full w-0 rounded-full"></div>
+          </div>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] p-3">
+            <p class="font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)]">Research Threads</p>
+            <p id="thread-count" class="mt-2 font-mono text-xl text-[var(--text-primary)]">0</p>
+          </div>
+          <div class="rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)] p-3">
+            <p class="font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)]">Active Local Records</p>
+            <p id="record-count" class="mt-2 font-mono text-xl text-[var(--text-primary)]">0</p>
+          </div>
+        </div>
+        <p id="telemetry-updated" class="mt-3 font-mono text-[8px] text-[var(--text-secondary)]">Waiting for local storage scan...</p>
+      </section>
+
+      <footer class="mt-auto border-t border-[var(--border-color)] pt-4 font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)]">
+        <div class="flex flex-wrap items-center justify-between gap-2"><span>Digital Vault <span class="text-[var(--text-secondary)]">//</span> Security dossier</span><span>Local node</span></div>
+      </footer>
+    </main>
+
+    <aside aria-label="Session and system status" class="flex flex-col gap-6 border-t border-[var(--border-color)] bg-[var(--bg-sidebars)] p-5 sm:p-6 lg:min-h-screen lg:border-l lg:border-t-0">
+      <section>
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-secondary)]">Session readout</h2>
+          <span class="font-mono text-[9px] text-[var(--text-secondary)]">SYS.02</span>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)]">
+          <div class="flex items-center gap-2 border-b border-[var(--border-color)] px-4 py-3">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-color)]"></span>
+            <h3 class="font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--text-primary)]">System telemetry</h3>
+          </div>
+          <dl class="space-y-4 p-4">
+            <div class="flex items-center justify-between gap-3">
+              <dt class="font-mono text-[10px] text-[var(--text-secondary)]">Authentication</dt>
+              <dd class="font-mono text-[10px] vault-accent">VERIFIED</dd>
+            </div>
+            <div class="h-px bg-[var(--border-color)]"></div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="font-mono text-[10px] text-[var(--text-secondary)]">Active theme</dt>
+              <dd id="active-theme" class="text-right font-mono text-[9px] vault-accent">Obsidian_Neon</dd>
+            </div>
+            <div class="h-px bg-[var(--border-color)]"></div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="font-mono text-[10px] text-[var(--text-secondary)]">Typography</dt>
+              <dd id="active-typography" class="font-mono text-[9px] text-[var(--text-primary)]">CLEAN SANS</dd>
+            </div>
+          </dl>
+          <div class="border-t border-[var(--border-color)] px-4 py-2.5 font-mono text-[8px] uppercase tracking-wider text-[var(--text-secondary)]">Local session <span class="float-right vault-accent">Active</span></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="audit-heading" class="overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--bg-cards)]">
+        <div class="flex items-center justify-between gap-3 border-b border-[var(--border-color)] px-4 py-3">
+          <div>
+            <p class="font-mono text-[8px] uppercase tracking-[0.15em] vault-accent">Local event stream</p>
+            <h2 id="audit-heading" class="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--text-primary)]">Recent Access Audit Log</h2>
+          </div>
+          <span class="font-mono text-[8px] text-[var(--text-secondary)]">LAST 08</span>
+        </div>
+        <ol id="audit-log" class="divide-y divide-[var(--border-color)] px-4" aria-live="polite">
+          <li class="py-3 font-mono text-[9px] text-[var(--text-secondary)]">Loading local access history...</li>
+        </ol>
+        <p class="border-t border-[var(--border-color)] px-4 py-2.5 font-mono text-[8px] leading-relaxed text-[var(--text-secondary)]">Recent page opens are recorded in this browser only.</p>
+      </section>
+
+      <section class="mt-auto rounded-xl border border-[var(--border-color)] bg-[var(--bg-cards)] p-4">
+        <h2 class="mb-2 font-mono text-[9px] uppercase tracking-[0.15em] text-[var(--text-secondary)]">Data boundary</h2>
+        <p class="font-mono text-[8px] leading-relaxed text-[var(--text-secondary)]">Profile and audit entries remain in local browser storage. Clearing site data removes them.</p>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      const PROFILE_KEY = 'vault_user_profile';
+      const AUTH_CONFIG_KEY = 'vault_auth_config';
+      const VAULT_ID_KEY = 'vault_personal_id';
+      const AUDIT_KEY = 'vault_access_logs';
+      const LEGACY_AUDIT_KEY = 'vault_access_audit_log';
+      const THREADS_KEY = 'digitalVaultResearchThreads';
+      const STORAGE_LIMIT_KB = 5120;
+      let defaultProfile = { displayName: '', alias: '', email: '', bio: '', avatarMode: 'monogram', avatarData: '' };
+      const profileForm = document.getElementById('profile-form');
+      const displayNameInput = document.getElementById('display-name');
+      const emailInput = document.getElementById('account-email');
+      const bioInput = document.getElementById('security-note');
+      const status = document.getElementById('profile-status');
+      const saveIndicator = document.getElementById('profile-save-indicator');
+      const avatarInitials = document.getElementById('avatar-initials');
+      const avatarPhoto = document.getElementById('avatar-photo');
+      const avatarPresetIcon = document.getElementById('avatar-preset-icon');
+      const avatarStudioPanel = document.getElementById('avatar-studio-panel');
+      const avatarUpload = document.getElementById('avatar-upload');
+      const avatarUploadName = document.getElementById('avatar-upload-name');
+      const avatarPresets = Array.from(document.querySelectorAll('[data-avatar-preset]'));
+      const auditList = document.getElementById('audit-log');
+      let globalMaskEnabled = false;
+      let recoveryPhrase = '';
+      let avatarMode = 'monogram';
+      let avatarData = '';
+
+      function showStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.remove('hidden', 'vault-accent');
+        status.classList.toggle('text-[var(--text-secondary)]', isError);
+        status.classList.toggle('vault-accent', !isError);
+      }
+
+      function loadAuthConfig() {
+        const savedConfig = localStorage.getItem(AUTH_CONFIG_KEY);
+        if (savedConfig === null) throw new Error('No local Vault ID is configured.');
+        const parsedConfig = JSON.parse(savedConfig);
+        if (!parsedConfig || typeof parsedConfig !== 'object' || Array.isArray(parsedConfig)
+          || typeof parsedConfig.email !== 'string' || !parsedConfig.email
+          || typeof parsedConfig.password !== 'string' || !parsedConfig.password
+          || typeof parsedConfig.recoveryPhrase !== 'string' || !parsedConfig.recoveryPhrase) {
+          throw new Error('Saved authentication configuration is invalid.');
+        }
+        return parsedConfig;
+      }
+
+      function readProfile() {
+        const saved = localStorage.getItem(PROFILE_KEY);
+        if (!saved) return { ...defaultProfile };
+        const parsed = JSON.parse(saved);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          throw new Error('Saved profile has an invalid format.');
+        }
+        const avatarData = typeof parsed.avatarData === 'string' && parsed.avatarData.startsWith('data:image/jpeg;base64,')
+          ? parsed.avatarData
+          : '';
+        const savedAvatarMode = ['monogram', 'shield', 'visor', 'user', 'hex', 'bot', 'photo'].includes(parsed.avatarMode)
+          ? parsed.avatarMode
+          : 'monogram';
+        return {
+          displayName: typeof parsed.displayName === 'string' ? parsed.displayName : defaultProfile.displayName,
+          alias: typeof parsed.alias === 'string' ? parsed.alias : defaultProfile.alias,
+          email: typeof parsed.email === 'string' ? parsed.email : defaultProfile.email,
+          bio: typeof parsed.bio === 'string' ? parsed.bio : defaultProfile.bio,
+          avatarMode: savedAvatarMode === 'photo' && !avatarData ? 'monogram' : savedAvatarMode,
+          avatarData
+        };
+      }
+
+      function initialsFor(name) {
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        if (parts.length > 1) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+        return (parts[0] || 'A').slice(0, 2).toUpperCase();
+      }
+
+      function updateIdentity(name, alias = name) {
+        const visibleName = name.trim() || defaultProfile.displayName;
+        const initials = initialsFor(visibleName);
+        avatarInitials.textContent = initials;
+        document.getElementById('monogram-option').textContent = initials;
+        document.getElementById('identity-heading').textContent = visibleName;
+        document.getElementById('identity-alias').textContent = `Alias // ${alias.trim() || visibleName}`;
+        document.getElementById('sidebar-initials').textContent = initials;
+        if (avatarMode === 'monogram') renderAvatar();
+      }
+
+      function renderAvatar() {
+        const preview = document.getElementById('avatar-preview');
+        const presetButton = avatarPresets.find((button) => button.dataset.avatarPreset === avatarMode);
+        avatarPresets.forEach((button) => {
+          const selected = button.dataset.avatarPreset === avatarMode;
+          button.classList.toggle('is-selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+        avatarPhoto.classList.add('hidden');
+        avatarPresetIcon.classList.remove('flex');
+        avatarPresetIcon.classList.add('hidden');
+        avatarInitials.classList.remove('hidden');
+
+        if (avatarMode === 'photo' && avatarData) {
+          avatarPhoto.src = avatarData;
+          avatarPhoto.classList.remove('hidden');
+          avatarInitials.classList.add('hidden');
+          preview.setAttribute('aria-label', 'Custom operator profile photo');
+          avatarUploadName.textContent = 'Compressed profile photo active';
+        } else if (avatarMode === 'monogram') {
+          preview.setAttribute('aria-label', 'Operator initials monogram');
+          avatarUploadName.textContent = 'No photo selected';
+        } else if (presetButton) {
+          avatarPresetIcon.innerHTML = presetButton.querySelector('svg').outerHTML;
+          avatarPresetIcon.classList.remove('hidden');
+          avatarPresetIcon.classList.add('flex');
+          avatarInitials.classList.add('hidden');
+          preview.setAttribute('aria-label', `${presetButton.getAttribute('aria-label')}`);
+          avatarUploadName.textContent = 'Preset avatar active';
+        }
+      }
+
+      function profileForStorage(overrides = {}) {
+        return {
+          ...readProfile(),
+          displayName: displayNameInput.value.trim() || defaultProfile.displayName,
+          alias: displayNameInput.value.trim() || defaultProfile.alias,
+          email: emailInput.value.trim() || defaultProfile.email,
+          bio: bioInput.value.trim(),
+          avatarMode,
+          avatarData,
+          ...overrides
+        };
+      }
+
+      function persistAvatar(nextMode, nextData = '') {
+        const previousMode = avatarMode;
+        const previousData = avatarData;
+        avatarMode = nextMode;
+        avatarData = nextData;
+        try {
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profileForStorage()));
+          renderAvatar();
+          updateTelemetry();
+          showStatus(nextMode === 'photo' ? 'Compressed avatar photo saved to this browser.' : 'Avatar selection saved to this browser.');
+          return true;
+        } catch (error) {
+          avatarMode = previousMode;
+          avatarData = previousData;
+          renderAvatar();
+          showStatus('Unable to save the avatar. Choose a smaller image or check available browser storage.', true);
+          return false;
+        }
+      }
+
+      function syncMasking() {
+        globalMaskEnabled = localStorage.getItem('vault_mask_fields') === 'true'
+          || localStorage.getItem('vault_mask_sensitive_fields') === 'true';
+        document.querySelectorAll('.vault-sensitive').forEach((element) => {
+          const canReveal = element.id === 'recovery-value'
+            && !globalMaskEnabled
+            && document.getElementById('reveal-recovery').getAttribute('aria-pressed') === 'true';
+          element.classList.toggle('is-masked', globalMaskEnabled && !canReveal);
+        });
+        const sidebarEmail = document.querySelector('aside p.truncate');
+        if (sidebarEmail && sidebarEmail.textContent.includes('@')) {
+          sidebarEmail.classList.toggle('vault-sensitive', globalMaskEnabled);
+          sidebarEmail.classList.toggle('is-masked', globalMaskEnabled);
+        }
+      }
+
+      function updateThemeReadout() {
+        const themeNames = {
+          'theme-dark': 'Obsidian_Neon',
+          'theme-light': 'Clinical_Lab',
+          'theme-matrix': 'Matrix_Terminal',
+          'theme-amber': 'Chrono_Warning'
+        };
+        const savedTheme = localStorage.getItem('vault_global_theme');
+        const theme = Object.hasOwn(themeNames, savedTheme)
+          ? savedTheme
+          : document.documentElement.className.split(/\s+/).find((name) => Object.hasOwn(themeNames, name)) || 'theme-dark';
+        document.getElementById('active-theme').textContent = themeNames[theme];
+        const globalFont = localStorage.getItem('vault_global_font');
+        const fontPreference = localStorage.getItem('vault_font_preference');
+        const typography = globalFont === 'font-mono' || fontPreference === 'tactical' || theme === 'theme-matrix'
+          ? 'TACTICAL MONO'
+          : 'CLEAN SANS';
+        document.getElementById('active-typography').textContent = typography;
+      }
+
+      function renderAuditLog(entries) {
+        auditList.replaceChildren();
+        if (!entries.length) {
+          const empty = document.createElement('li');
+          empty.className = 'py-3 font-mono text-[9px] text-[var(--text-secondary)]';
+          empty.textContent = 'No local access events recorded.';
+          auditList.append(empty);
+          return;
+        }
+        entries.slice(0, 8).forEach((entry) => {
+          const item = document.createElement('li');
+          item.className = 'flex items-start justify-between gap-3 py-3';
+          const label = document.createElement('span');
+          label.className = 'font-mono text-[9px] text-[var(--text-primary)]';
+          label.textContent = typeof entry.label === 'string' ? entry.label : 'Vault session verified';
+          const time = document.createElement('time');
+          time.className = 'shrink-0 text-right font-mono text-[8px] text-[var(--text-secondary)]';
+          const date = new Date(entry.timestamp);
+          if (Number.isNaN(date.getTime())) return;
+          time.dateTime = date.toISOString();
+          time.textContent = date.toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          item.append(label, time);
+          auditList.append(item);
+        });
+        if (!auditList.children.length) {
+          const empty = document.createElement('li');
+          empty.className = 'py-3 font-mono text-[9px] text-[var(--text-secondary)]';
+          empty.textContent = 'No valid local access events recorded.';
+          auditList.append(empty);
+        }
+      }
+
+      function recordPageOpen() {
+        let entries = [];
+        const stored = localStorage.getItem(AUDIT_KEY) || localStorage.getItem(LEGACY_AUDIT_KEY);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) throw new Error('Saved access log has an invalid format.');
+          entries = parsed.filter((entry) => entry && typeof entry.timestamp === 'string');
+        }
+        entries.unshift({ label: 'Vault session verified', timestamp: new Date().toISOString() });
+        entries = entries.slice(0, 8);
+        localStorage.setItem(AUDIT_KEY, JSON.stringify(entries));
+        renderAuditLog(entries);
+      }
+
+      function updateTelemetry() {
+        let bytes = 0;
+        let recordCount = 0;
+        let threadCount = 0;
+        let threadParseError = false;
+        for (let index = 0; index < localStorage.length; index += 1) {
+          const key = localStorage.key(index);
+          if (key === null) continue;
+          const value = localStorage.getItem(key) || '';
+          bytes += (key.length + value.length) * 2;
+          if (key === THREADS_KEY) {
+            try {
+              const threads = JSON.parse(value);
+              if (Array.isArray(threads)) threadCount = threads.length;
+            } catch (error) {
+              threadParseError = true;
+            }
+          }
+          if (value.length > 0) recordCount += 1;
+        }
+        const usedKb = bytes / 1024;
+        const percent = Math.min((usedKb / STORAGE_LIMIT_KB) * 100, 100);
+        document.getElementById('storage-usage').textContent = `${usedKb.toFixed(1)} KB / ${STORAGE_LIMIT_KB.toLocaleString()} KB`;
+        document.getElementById('storage-progress').style.width = `${percent}%`;
+        const progressBar = document.querySelector('[role="progressbar"]');
+        progressBar.setAttribute('aria-valuenow', String(Math.min(usedKb, STORAGE_LIMIT_KB)));
+        document.getElementById('thread-count').textContent = String(threadCount);
+        document.getElementById('record-count').textContent = String(recordCount);
+        const updateMessage = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · storage estimate uses UTF-16 local values.`;
+        document.getElementById('telemetry-updated').textContent = threadParseError
+          ? `${updateMessage} Research thread data could not be parsed.`
+          : updateMessage;
+      }
+
+      try {
+        const authConfig = loadAuthConfig();
+        defaultProfile = {
+          displayName: authConfig.email,
+          alias: authConfig.email,
+          email: authConfig.email,
+          bio: '',
+          avatarMode: 'monogram',
+          avatarData: ''
+        };
+        const profile = readProfile();
+        displayNameInput.value = profile.displayName;
+        emailInput.value = authConfig.email;
+        bioInput.value = profile.bio;
+        const sidebarEmail = document.querySelector('aside p.truncate');
+        if (sidebarEmail) sidebarEmail.textContent = authConfig.email;
+        avatarMode = profile.avatarMode;
+        avatarData = profile.avatarData;
+        updateIdentity(profile.displayName, profile.alias);
+        renderAvatar();
+
+        let vaultId = localStorage.getItem(VAULT_ID_KEY);
+        if (!vaultId) {
+          vaultId = 'VAULT-2026-8842';
+          localStorage.setItem(VAULT_ID_KEY, vaultId);
+        }
+        document.getElementById('vault-id-value').textContent = vaultId;
+
+        recoveryPhrase = authConfig.recoveryPhrase;
+        updateThemeReadout();
+        syncMasking();
+        recordPageOpen();
+        updateTelemetry();
+      } catch (error) {
+        showStatus(`Unable to initialize the security dossier: ${error.message}`, true);
+        renderAuditLog([]);
+        updateTelemetry();
+      }
+
+      displayNameInput.addEventListener('input', () => updateIdentity(displayNameInput.value));
+
+      document.getElementById('avatar-studio-toggle').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        const expanded = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(expanded));
+        avatarStudioPanel.classList.toggle('hidden', !expanded);
+        button.textContent = expanded ? 'Close Studio' : 'Change Avatar';
+      });
+
+      avatarPresets.forEach((button) => {
+        button.addEventListener('click', () => {
+          persistAvatar(button.dataset.avatarPreset);
+        });
+      });
+
+      avatarUpload.addEventListener('change', () => {
+        const file = avatarUpload.files && avatarUpload.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          avatarUpload.value = '';
+          showStatus('Select a supported image file to set a custom avatar.', true);
+          return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+        image.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 200;
+            canvas.height = 200;
+            const context = canvas.getContext('2d');
+            if (!context) throw new Error('Canvas is unavailable.');
+            const scale = Math.max(200 / image.naturalWidth, 200 / image.naturalHeight);
+            const width = image.naturalWidth * scale;
+            const height = image.naturalHeight * scale;
+            context.drawImage(image, (200 - width) / 2, (200 - height) / 2, width, height);
+            const compressedPhoto = canvas.toDataURL('image/jpeg', 0.82);
+            if (!persistAvatar('photo', compressedPhoto)) return;
+            avatarUploadName.textContent = `${file.name} · 200 × 200`;
+          } catch (error) {
+            showStatus('Unable to process this image. Try another image file.', true);
+          } finally {
+            URL.revokeObjectURL(objectUrl);
+            avatarUpload.value = '';
+          }
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          avatarUpload.value = '';
+          showStatus('The selected file could not be decoded as an image.', true);
+        };
+        image.src = objectUrl;
+      });
+
+      document.getElementById('remove-avatar').addEventListener('click', () => {
+        if (persistAvatar('monogram')) avatarUploadName.textContent = 'Monogram restored';
+      });
+
+      profileForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        try {
+          const profile = {
+            ...readProfile(),
+            displayName: displayNameInput.value.trim(),
+            alias: displayNameInput.value.trim(),
+            email: emailInput.value.trim(),
+            bio: bioInput.value.trim(),
+            avatarMode,
+            avatarData
+          };
+          if (!profile.displayName || !profile.email) {
+            showStatus('Display name and account email are required.', true);
+            return;
+          }
+          const authConfig = loadAuthConfig();
+          authConfig.email = profile.email;
+          localStorage.setItem(AUTH_CONFIG_KEY, JSON.stringify(authConfig));
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          const sidebarEmail = document.querySelector('aside p.truncate');
+          if (sidebarEmail) sidebarEmail.textContent = profile.email;
+          updateIdentity(profile.displayName, profile.alias);
+          syncMasking();
+          saveIndicator.textContent = `Profile saved locally at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`;
+          showStatus('Profile saved. Login now recognizes the updated Vault ID.');
+          updateTelemetry();
+        } catch (error) {
+          saveIndicator.textContent = 'Profile could not be saved.';
+          showStatus('Unable to save profile. Check browser storage permissions and available space.', true);
+        }
+      });
+
+      document.getElementById('passcode-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const newPasswordInput = document.getElementById('new-passcode');
+        const newPassword = newPasswordInput.value;
+        const confirmation = document.getElementById('passcode-confirmation');
+        confirmation.classList.add('hidden');
+        try {
+          if (newPassword.length < 4) {
+            showStatus('New passcode must contain at least 4 characters.', true);
+            return;
+          }
+          const authConfig = loadAuthConfig();
+          authConfig.password = newPassword;
+          localStorage.setItem(AUTH_CONFIG_KEY, JSON.stringify(authConfig));
+          newPasswordInput.value = '';
+          confirmation.textContent = 'Passcode saved!';
+          confirmation.classList.remove('hidden');
+          showStatus('Passcode saved! Use the new password at your next login.');
+          updateTelemetry();
+        } catch (error) {
+          showStatus('Unable to save the passcode. Check browser storage permissions.', true);
+        }
+      });
+
+      document.getElementById('copy-vault-id').addEventListener('click', async () => {
+        const vaultId = document.getElementById('vault-id-value').textContent;
+        const copyStatus = document.getElementById('copy-status');
+        if (globalMaskEnabled) {
+          copyStatus.textContent = 'Disable global masking before copying the Vault ID.';
+          return;
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(vaultId);
+          } else {
+            const temporaryInput = document.createElement('textarea');
+            temporaryInput.value = vaultId;
+            temporaryInput.setAttribute('readonly', '');
+            temporaryInput.style.position = 'fixed';
+            temporaryInput.style.opacity = '0';
+            document.body.append(temporaryInput);
+            temporaryInput.select();
+            const copied = document.execCommand('copy');
+            temporaryInput.remove();
+            if (!copied) throw new Error('Clipboard access was denied.');
+          }
+          copyStatus.textContent = 'Vault ID copied to clipboard.';
+          copyStatus.classList.add('vault-accent');
+        } catch (error) {
+          copyStatus.textContent = 'Copy failed. Select and copy the ID manually.';
+          showStatus('Clipboard access was unavailable. Copy the Vault ID manually.', true);
+        }
+      });
+
+      document.getElementById('reveal-recovery').addEventListener('click', (event) => {
+        const button = event.currentTarget;
+        const recoveryDisplay = document.getElementById('recovery-value');
+        if (globalMaskEnabled) {
+          button.setAttribute('aria-pressed', 'false');
+          button.textContent = 'Show';
+          recoveryDisplay.textContent = '•••• •••• ••••';
+          recoveryDisplay.setAttribute('aria-label', 'Masked recovery phrase');
+          syncMasking();
+          showStatus('Disable global masking to reveal the recovery code.', true);
+          return;
+        }
+        const reveal = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(reveal));
+        button.textContent = reveal ? 'Hide' : 'Show';
+        recoveryDisplay.textContent = reveal ? recoveryPhrase : '•••• •••• ••••';
+        recoveryDisplay.setAttribute('aria-label', reveal ? 'Visible recovery phrase' : 'Masked recovery phrase');
+        syncMasking();
+      });
+
+      document.getElementById('copy-recovery').addEventListener('click', async () => {
+        const copyStatus = document.getElementById('recovery-copy-status');
+        if (globalMaskEnabled) {
+          copyStatus.textContent = 'Disable global masking before copying the recovery phrase.';
+          return;
+        }
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(recoveryPhrase);
+          } else {
+            const temporaryInput = document.createElement('textarea');
+            temporaryInput.value = recoveryPhrase;
+            temporaryInput.setAttribute('readonly', '');
+            temporaryInput.style.position = 'fixed';
+            temporaryInput.style.opacity = '0';
+            document.body.append(temporaryInput);
+            temporaryInput.select();
+            const copied = document.execCommand('copy');
+            temporaryInput.remove();
+            if (!copied) throw new Error('Clipboard access was denied.');
+          }
+          copyStatus.textContent = 'Recovery phrase copied to clipboard.';
+          copyStatus.classList.add('vault-accent');
+        } catch (error) {
+          copyStatus.textContent = 'Copy failed. Reveal and copy the phrase manually.';
+          showStatus('Clipboard access was unavailable. Copy the recovery phrase manually.', true);
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'vault_mask_fields' || event.key === 'vault_mask_sensitive_fields' || event.key === null) syncMasking();
+        if (event.key === 'vault_global_theme' || event.key === 'vault_global_font' || event.key === null) updateThemeReadout();
+        if (event.key === THREADS_KEY || event.key === null) updateTelemetry();
+        if (event.key === AUTH_CONFIG_KEY || event.key === null) {
+          try {
+            recoveryPhrase = loadAuthConfig().recoveryPhrase;
+            const recoveryButton = document.getElementById('reveal-recovery');
+            const isRevealed = recoveryButton.getAttribute('aria-pressed') === 'true' && !globalMaskEnabled;
+            document.getElementById('recovery-value').textContent = isRevealed ? recoveryPhrase : '•••• •••• ••••';
+            document.getElementById('recovery-value').setAttribute('aria-label', isRevealed ? 'Visible recovery phrase' : 'Masked recovery phrase');
+          } catch (error) {
+            showStatus('Unable to refresh the emergency recovery phrase.', true);
+          }
+        }
+      });
+      window.setInterval(updateTelemetry, 2000);
+    })();
+  </script>
+</body>
+</html>

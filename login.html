@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" class="min-h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#050507">
+  <title>Digital Vault - Decrypt Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('vault_global_theme') || 'theme-dark';
+      document.documentElement.className = savedTheme;
+      const savedFont = localStorage.getItem('vault_global_font');
+      if (savedFont === 'font-mono' || savedTheme === 'theme-matrix') {
+        document.documentElement.style.setProperty('font-family', 'ui-monospace, monospace', 'important');
+      } else {
+        document.documentElement.style.setProperty('font-family', 'ui-sans-serif, system-ui, sans-serif', '');
+      }
+    })();
+  </script>
+  <style>
+    html, html.theme-dark {
+      --bg-main: #090d16;
+      --bg-sidebars: #0f172a;
+      --bg-cards: #0f172a;
+      --border-color: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --input-text: #f8fafc;
+      --placeholder-text: #94a3b8;
+      --panel-surface: #0f172a;
+      --accent-color: #22d3ee;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #4ade80;
+      --text-danger: #f87171;
+      --text-warning: #fbbf24;
+      --bg-primary: var(--bg-main);
+      --accent-primary: var(--accent-color);
+    }
+    html.theme-light {
+      --bg-main: #f8fafc;
+      --bg-sidebars: #f1f5f9;
+      --bg-cards: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --input-text: #0f172a;
+      --placeholder-text: #475569;
+      --panel-surface: #ffffff;
+      --accent-color: #2563eb;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #166534;
+      --text-danger: #b91c1c;
+      --text-warning: #92400e;
+      --bg-primary: var(--bg-main);
+      --accent-primary: var(--accent-color);
+    }
+    html.theme-matrix {
+      --bg-main: #000000;
+      --bg-sidebars: #030d05;
+      --bg-cards: #030d05;
+      --border-color: #14532d;
+      --text-main: #22c55e;
+      --text-muted: #15803d;
+      --input-text: #22c55e;
+      --placeholder-text: #15803d;
+      --panel-surface: #030d05;
+      --accent-color: #4ade80;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #22c55e;
+      --text-danger: #f87171;
+      --text-warning: #fbbf24;
+      --bg-primary: var(--bg-main);
+      --accent-primary: var(--accent-color);
+    }
+    html.theme-amber {
+      --bg-main: #12100e;
+      --bg-sidebars: #1c1917;
+      --bg-cards: #1c1917;
+      --border-color: #78350f;
+      --text-main: #fbbf24;
+      --text-muted: #b45309;
+      --input-text: #fbbf24;
+      --placeholder-text: #b45309;
+      --panel-surface: #1c1917;
+      --accent-color: #f59e0b;
+      --text-primary: var(--text-main);
+      --text-secondary: var(--text-muted);
+      --text-success: #fbbf24;
+      --text-danger: #fca5a5;
+      --text-warning: #fbbf24;
+      --bg-primary: var(--bg-main);
+      --accent-primary: var(--accent-color);
+    }
+    body {
+      background-color: var(--bg-main) !important;
+      color: var(--text-main) !important;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+    }
+    html.theme-matrix [class~="text-[var(--text-secondary)]"],
+    html.theme-amber [class~="text-[var(--text-secondary)]"] {
+      color: var(--text-muted) !important;
+    }
+    html.theme-light [class~="text-green-500/70"] {
+      color: var(--text-success) !important;
+    }
+    input, textarea, select { color: var(--input-text) !important; }
+    input::placeholder, textarea::placeholder { color: var(--placeholder-text) !important; opacity: 0.75; }
+    html.theme-light [class*="bg-red-"] { background-color: color-mix(in srgb, var(--text-danger) 10%, var(--panel-surface)) !important; }
+    html.theme-light [class*="border-red-"] { border-color: color-mix(in srgb, var(--text-danger) 35%, var(--border-color)) !important; }
+    html.theme-light [class*="text-green-"] { color: var(--text-success) !important; }
+    html.theme-light [class*="text-red-"] { color: var(--text-danger) !important; }
+    html.theme-light [class*="text-amber-"],
+    html.theme-light [class*="text-orange-"],
+    html.theme-light [class*="text-yellow-"] { color: var(--text-warning) !important; }
+    html.theme-light [class*="text-fuchsia-"],
+    html.theme-light [class*="text-purple-"],
+    html.theme-light [class*="text-pink-"] { color: var(--accent-color) !important; }
+    html.theme-light [class*="text-sky-"],
+    html.theme-light [class*="text-blue-"],
+    html.theme-light [class*="text-indigo-"],
+    html.theme-light [class*="text-cyan-"] { color: var(--accent-color) !important; }
+    .vault-input {
+      border-color: var(--border-color);
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+    }
+    .vault-input:focus {
+      border-color: color-mix(in srgb, var(--accent-color) 60%, var(--border-color));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 16%, transparent);
+      outline: none;
+    }
+    .auth-mode-tab {
+      border-color: var(--border-color);
+      background-color: var(--bg-primary);
+      color: var(--text-secondary);
+    }
+    .auth-mode-tab[aria-selected="true"] {
+      border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-color));
+      background-color: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-primary));
+      color: var(--text-primary);
+    }
+    @media (max-width: 767px) {
+      input, textarea, select { font-size: 16px !important; }
+      button { min-height: 44px; }
+    }
+  </style>
+</head>
+<body class="h-full flex items-center justify-center p-0 sm:p-4 antialiased bg-[var(--bg-main)] text-[var(--text-primary)]">
+  <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-6 sm:py-12">
+    <div aria-hidden="true" class="pointer-events-none absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent-color)]/[0.035] blur-[100px]"></div>
+
+    <div class="relative w-full max-w-[420px]">
+      <div class="mb-8 flex items-center justify-center gap-3">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/[0.07] text-[var(--accent-color)] shadow-[0_0_24px_rgba(34,211,238,0.08)]" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5v-7Z"/><path d="m5.5 8.75 6.5 3.5 6.5-3.5M12 12.5V19"/></svg>
+        </span>
+        <span class="font-mono text-sm uppercase tracking-[0.2em] text-[var(--text-primary)]">Digital <span class="text-[var(--accent-color)]">//</span> Vault</span>
+      </div>
+
+      <section class="w-full max-w-md border border-[var(--border-color)] bg-[var(--bg-cards)] p-4 sm:p-8 rounded-2xl relative overflow-hidden" aria-labelledby="login-heading">
+        <div aria-hidden="true" class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--accent-color)] to-transparent shadow-[0_0_14px_rgba(34,211,238,0.75)]"></div>
+
+        <div class="mb-6 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-1" role="tablist" aria-label="Vault access mode">
+          <button id="signin-tab" type="button" role="tab" aria-selected="true" aria-controls="vault-login-form" class="auth-mode-tab rounded-lg border px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40">[ Unlock Vault ]</button>
+          <button id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="vault-login-form" class="auth-mode-tab rounded-lg border px-3 py-2.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40">[ Create New ID ]</button>
+        </div>
+
+        <div class="mb-7 text-center">
+          <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--accent-color)]/20 bg-[var(--accent-color)]/[0.05] text-[var(--accent-color)]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-5 w-5" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg>
+          </div>
+          <p class="mb-2 font-mono text-[9px] uppercase tracking-[0.22em] text-[var(--accent-color)]">Node // Local_Auth</p>
+          <h1 id="login-heading" class="text-lg font-medium tracking-wide text-[var(--text-primary)]">Decrypt Vault</h1>
+          <p class="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">Enter your clearance parameters to establish a secure session.</p>
+        </div>
+
+        <div id="error-banner" role="alert" aria-live="assertive" class="mb-5 hidden rounded-xl border border-red-500/20 bg-red-950/30 px-4 py-3 text-center font-mono text-[10px] tracking-wide text-red-300">
+          ACCESS_DENIED: Invalid security parameters.
+        </div>
+        <div id="auth-status" role="status" aria-live="polite" class="mb-5 hidden rounded-xl border border-[var(--border-color)] px-4 py-3 text-center font-mono text-[10px] tracking-wide text-[var(--text-primary)]"></div>
+
+        <form id="vault-login-form" novalidate class="space-y-5">
+          <div id="display-name-field" class="hidden">
+            <label for="display-name" class="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Operative Alias / Display Name</label>
+            <input id="display-name" name="displayName" type="text" autocomplete="nickname" maxlength="60" class="vault-input w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all placeholder:text-[var(--text-secondary)]" placeholder="Choose your display name">
+          </div>
+
+          <div>
+            <label id="email-label" for="email" class="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Security ID (Email or Username)</label>
+            <input id="email" name="email" type="text" autocomplete="username" required placeholder="Enter Vault ID" class="vault-input w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all placeholder:text-[var(--text-secondary)]">
+          </div>
+
+          <div>
+            <label id="password-label" for="password" class="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Master Passcode</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" minlength="4" required placeholder="Enter master passcode" class="vault-input w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all placeholder:text-[var(--text-secondary)]">
+          </div>
+
+          <div id="confirm-password-field" class="hidden">
+            <label for="confirm-password" class="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-secondary)]">Confirm Master Passcode</label>
+            <input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="4" placeholder="Re-enter master passcode" class="vault-input w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all placeholder:text-[var(--text-secondary)]">
+          </div>
+
+          <button id="auth-submit" type="submit" class="mt-2 w-full rounded-xl border border-[var(--accent-color)]/25 bg-[var(--accent-color)]/[0.08] px-4 py-3.5 font-mono text-[10px] uppercase tracking-[0.17em] text-[var(--accent-color)] transition-all hover:border-[var(--accent-color)]/50 hover:bg-[var(--accent-color)]/[0.14] hover:shadow-[0_0_25px_rgba(34,211,238,0.08)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40 focus:ring-offset-2 focus:ring-offset-[var(--bg-cards)]">
+            Initialize Decryption
+          </button>
+        </form>
+        <div id="recovery-toggle-wrap" class="mt-4 text-center">
+          <button id="recovery-toggle" type="button" aria-expanded="false" aria-controls="recovery-panel" class="font-mono text-[9px] text-[var(--text-secondary)] underline decoration-[var(--border-color)] underline-offset-4 transition-colors hover:text-[var(--accent-color)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+            Forgot Passcode? Use Emergency Phrase
+          </button>
+        </div>
+        <section id="recovery-panel" class="hidden mt-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-main)]/50" aria-label="Emergency passcode recovery">
+          <form id="recovery-form" novalidate class="space-y-4 p-4">
+            <div>
+              <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--accent-color)]">Emergency recovery</p>
+              <p class="mt-1 text-[10px] leading-relaxed text-[var(--text-secondary)]">Verify your emergency phrase to reset the vault password.</p>
+            </div>
+            <div id="recovery-status" role="status" aria-live="polite" class="hidden rounded-lg border border-[var(--border-color)] px-3 py-2 font-mono text-[9px]"></div>
+            <div>
+              <label for="recovery-phrase" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">Emergency Recovery Phrase</label>
+              <input id="recovery-phrase" type="password" autocomplete="off" required class="vault-input w-full rounded-lg border px-3 py-2.5 text-xs outline-none">
+            </div>
+            <div>
+              <label for="recovery-new-password" class="mb-2 block font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--text-secondary)]">New Password</label>
+              <input id="recovery-new-password" type="password" autocomplete="new-password" minlength="4" required class="vault-input w-full rounded-lg border px-3 py-2.5 text-xs outline-none">
+            </div>
+            <button type="submit" class="w-full rounded-lg border border-[var(--accent-color)]/30 bg-[var(--accent-color)]/[0.08] px-3 py-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--accent-color)] transition-colors hover:bg-[var(--accent-color)]/[0.14] focus:outline-none focus:ring-2 focus:ring-[var(--accent-color)]/40">
+              Reset Password &amp; Unlock
+            </button>
+          </form>
+        </section>
+        <div class="mt-6 flex items-center justify-center gap-2 border-t border-[var(--border-color)] pt-5 font-mono text-[9px] uppercase tracking-wider text-[var(--text-secondary)]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="h-3.5 w-3.5 text-green-500/70" stroke="currentColor" stroke-width="1.5"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Private connection // local node</span>
+        </div>
+      </section>
+
+      <p class="mt-6 text-center font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--text-secondary)]">Digital Vault <span class="text-[var(--text-secondary)]">//</span> Access restricted</p>
+    </div>
+  </main>
+
+  <script>
+    const AUTH_CONFIG_KEY = 'vault_auth_config';
+    const PROFILE_KEY = 'vault_user_profile';
+    const loginForm = document.getElementById('vault-login-form');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const displayNameInput = document.getElementById('display-name');
+    const confirmPasswordInput = document.getElementById('confirm-password');
+    const signinTab = document.getElementById('signin-tab');
+    const signupTab = document.getElementById('signup-tab');
+    const errorBanner = document.getElementById('error-banner');
+    const authStatus = document.getElementById('auth-status');
+    const recoveryToggleWrap = document.getElementById('recovery-toggle-wrap');
+    const recoveryToggle = document.getElementById('recovery-toggle');
+    const recoveryPanel = document.getElementById('recovery-panel');
+    const recoveryForm = document.getElementById('recovery-form');
+    const recoveryStatus = document.getElementById('recovery-status');
+    let authMode = 'signin';
+
+    function loadAuthConfig() {
+      const savedConfig = localStorage.getItem(AUTH_CONFIG_KEY);
+      if (savedConfig === null) return null;
+      const parsedConfig = JSON.parse(savedConfig);
+      if (!parsedConfig || typeof parsedConfig !== 'object' || Array.isArray(parsedConfig)
+        || typeof parsedConfig.email !== 'string' || !parsedConfig.email
+        || typeof parsedConfig.password !== 'string' || !parsedConfig.password
+        || typeof parsedConfig.recoveryPhrase !== 'string' || !parsedConfig.recoveryPhrase) {
+        throw new Error('Saved authentication configuration is invalid.');
+      }
+      return parsedConfig;
+    }
+
+    function setMode(mode) {
+      authMode = mode;
+      const creating = mode === 'signup';
+      signinTab.setAttribute('aria-selected', String(!creating));
+      signupTab.setAttribute('aria-selected', String(creating));
+      document.getElementById('display-name-field').classList.toggle('hidden', !creating);
+      document.getElementById('confirm-password-field').classList.toggle('hidden', !creating);
+      displayNameInput.required = creating;
+      confirmPasswordInput.required = creating;
+      passwordInput.autocomplete = creating ? 'new-password' : 'current-password';
+      document.getElementById('auth-submit').textContent = creating ? 'Create Vault ID' : 'Initialize Decryption';
+      recoveryToggleWrap.classList.toggle('hidden', creating);
+      errorBanner.classList.add('hidden');
+      authStatus.classList.add('hidden');
+      if (creating) {
+        recoveryToggle.setAttribute('aria-expanded', 'false');
+        recoveryPanel.classList.add('hidden');
+      }
+    }
+
+    function generateRecoveryPhrase(previousPhrase = '') {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let phrase;
+      do {
+        const values = new Uint8Array(8);
+        window.crypto.getRandomValues(values);
+        const characters = Array.from(values, (value) => alphabet[value % alphabet.length]);
+        phrase = `VAULT-${characters.slice(0, 4).join('')}-${characters.slice(4).join('')}`;
+      } while (phrase === previousPhrase);
+      return phrase;
+    }
+
+    function showAuthStatus(message, isError = false) {
+      authStatus.textContent = message;
+      authStatus.classList.remove('hidden', 'text-[var(--text-primary)]', 'text-[var(--accent-color)]', 'text-red-300');
+      authStatus.classList.add(isError ? 'text-red-300' : 'text-[var(--accent-color)]');
+    }
+
+    function showRecoveryStatus(message, isError = false) {
+      recoveryStatus.textContent = message;
+      recoveryStatus.classList.remove('hidden', 'text-[var(--accent-color)]', 'text-red-300', 'border-red-500/30', 'bg-red-950/20');
+      recoveryStatus.classList.add(isError ? 'text-red-300' : 'text-[var(--accent-color)]');
+      if (isError) recoveryStatus.classList.add('border-red-500/30', 'bg-red-950/20');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      errorBanner.classList.add('hidden');
+      if (authMode === 'signup') {
+        const displayName = displayNameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        if (!displayName || !email || !password || !confirmPasswordInput.value) {
+          showAuthStatus('Complete all fields to create your Vault ID.', true);
+          return;
+        }
+        if (password.length < 4) {
+          showAuthStatus('Master Passcode must contain at least 4 characters.', true);
+          return;
+        }
+        if (password !== confirmPasswordInput.value) {
+          showAuthStatus('Master Passcodes do not match.', true);
+          return;
+        }
+
+        try {
+          const existingConfig = loadAuthConfig();
+          const recoveryPhrase = generateRecoveryPhrase(existingConfig && existingConfig.recoveryPhrase);
+          const authConfig = { email, password, recoveryPhrase };
+          const userProfile = { displayName, alias: displayName, email };
+          localStorage.setItem(AUTH_CONFIG_KEY, JSON.stringify(authConfig));
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(userProfile));
+          [
+            'vault_identities',
+            'vault_creative',
+            'vault_finance',
+            'vault_notes',
+            'vault_research_threads',
+            'digitalVaultResearchThreads'
+          ].forEach((key) => localStorage.removeItem(key));
+          sessionStorage.setItem('vault_unlocked', 'true');
+          showAuthStatus(`Vault ID created. Save your Emergency Recovery Phrase: ${recoveryPhrase}`);
+          window.setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2200);
+        } catch (error) {
+          showAuthStatus('Unable to create the Vault ID. Check browser storage and try again.', true);
+        }
+        return;
+      }
+
+      try {
+        const config = loadAuthConfig();
+        if (config && emailInput.value.trim() === config.email && passwordInput.value === config.password) {
+          sessionStorage.setItem('vault_unlocked', 'true');
+          window.location.href = 'index.html';
+          return;
+        }
+      } catch (error) {
+        errorBanner.textContent = 'Unable to load saved authentication settings. Create a new Vault ID or check local storage.';
+        errorBanner.classList.remove('hidden');
+        return;
+      }
+      errorBanner.textContent = localStorage.getItem(AUTH_CONFIG_KEY) === null
+        ? 'No Vault ID found. Select Create New ID to register.'
+        : 'ACCESS_DENIED: Invalid security parameters.';
+      errorBanner.classList.remove('hidden');
+    }
+
+    loginForm.addEventListener('submit', handleLogin);
+    signinTab.addEventListener('click', () => setMode('signin'));
+    signupTab.addEventListener('click', () => setMode('signup'));
+
+    recoveryToggle.addEventListener('click', () => {
+      const isExpanded = recoveryToggle.getAttribute('aria-expanded') !== 'true';
+      recoveryToggle.setAttribute('aria-expanded', String(isExpanded));
+      recoveryPanel.classList.toggle('hidden', !isExpanded);
+      if (isExpanded) document.getElementById('recovery-phrase').focus();
+    });
+
+    recoveryForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const enteredPhrase = document.getElementById('recovery-phrase').value.trim();
+      const newPassword = document.getElementById('recovery-new-password').value;
+      if (!enteredPhrase || newPassword.length < 4) {
+        showRecoveryStatus('Enter the recovery phrase and a new password of at least 4 characters.', true);
+        return;
+      }
+      try {
+        const config = loadAuthConfig();
+        if (!config || enteredPhrase !== config.recoveryPhrase) {
+          showRecoveryStatus('Emergency recovery phrase did not match.', true);
+          return;
+        }
+        config.password = newPassword;
+        localStorage.setItem(AUTH_CONFIG_KEY, JSON.stringify(config));
+        sessionStorage.setItem('vault_unlocked', 'true');
+        showRecoveryStatus('Password Reset! Unlocking...');
+        window.setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 650);
+      } catch (error) {
+        showRecoveryStatus('Unable to save the new password. Check browser storage.', true);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setMode(localStorage.getItem(AUTH_CONFIG_KEY) === null ? 'signup' : 'signin');
+      try {
+        loadAuthConfig();
+      } catch (error) {
+        errorBanner.textContent = 'Unable to load saved authentication settings.';
+        errorBanner.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
